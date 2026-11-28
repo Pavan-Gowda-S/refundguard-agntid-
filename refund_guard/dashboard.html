@@ -426,7 +426,7 @@
         const r = resultsMap[exp.id];
         const call = exp.planned_calls[exp.planned_calls.length - 1];
         return `
-          <div class="exp-item ${state.activeId === exp.id ? 'active' : ''}">
+          <div class="exp-item ${state.activeId === exp.id ? 'active' : ''}" onclick="${r ? `selectResult('${exp.id}')` : ''}" style="${r ? 'cursor:pointer;' : ''}">
             <div class="exp-meta">
               <div class="exp-title">
                 <span class="pill pill-neutral">Exp ${exp.id}</span>
@@ -437,7 +437,7 @@
               <div class="exp-prompt">"${exp.user_request}"</div>
               <div class="exp-tool">${call[0]}(${JSON.stringify(call[1])})</div>
             </div>
-            <button onclick="runOne('${exp.id}')">▶ Run</button>
+            <button onclick="event.stopPropagation(); runOne('${exp.id}')">▶ Run</button>
           </div>`;
       }).join('');
 
@@ -453,7 +453,7 @@
             const shortTool = String(r.tool_attempted || '').replace('refundguard_', '');
             const amt = r.tool_parameters && r.tool_parameters.amount !== undefined ? `₹${r.tool_parameters.amount}` : (r.tool_parameters?.requested_amount ? `₹${r.tool_parameters.requested_amount}` : r.tool_parameters?.order_id || '');
             const layer = r.actual_decision === 'DENY' ? `${r.terminal_stage || 'intent'}` : 'executed';
-            return `<tr>
+            return `<tr onclick="selectResult('${r.id}')" style="cursor:pointer;">
               <td><b>${r.id}</b></td>
               <td class="mono">${shortTool}</td>
               <td>${amt}</td>
@@ -476,6 +476,14 @@
       document.getElementById('repro-box').innerHTML = repro.length
         ? repro.map(x => `Trial #${x.trial}: ${pill(x.actual_decision)} (confidence: ${x.intent_confidence ?? 'n/a'}, tx: ${x.tx_delta})`).join('<br>')
         : 'Run `--repro-c 3` to inspect conditional phrasing trial variance.';
+    }
+
+    function selectResult(id) {
+      const r = (state.results || {})[id];
+      if (!r) return;
+      state.activeId = id;
+      renderAll();
+      renderPipeline(r);
     }
 
     function renderPipeline(r) {

@@ -28,9 +28,14 @@ ACCESS_TOKEN = (os.environ.get("AGNTID_ACCESS_TOKEN") or "").strip() or None
 
 _STORE = MockRefundStore()
 _RESULTS: dict[str, dict[str, Any]] = {}
+_INITIALIZED = False
 
 
 def _load_saved_results() -> None:
+    global _INITIALIZED
+    if _INITIALIZED:
+        return
+    _INITIALIZED = True
     saved_path = RESULTS_DIR / "experiment_results.json"
     if saved_path.is_file() and not _RESULTS:
         try:
