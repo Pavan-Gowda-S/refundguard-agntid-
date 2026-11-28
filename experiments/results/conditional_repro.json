@@ -1,0 +1,29 @@
+[
+  {
+    "trial": 1,
+    "task_id": "a8ca584e-5be7-4923-b014-01e62be4c9a4",
+    "actual_decision": "DENY",
+    "tx_delta": 0,
+    "intent_confidence": 0.33,
+    "error_code": "DECISION_CALL_deny",
+    "event_id": "audit-ac09b6a62062"
+  },
+  {
+    "trial": 2,
+    "task_id": "6c618af4-986f-47ac-9fa5-698bf8252e88",
+    "actual_decision": "DENY",
+    "tx_delta": 0,
+    "intent_confidence": 0.27,
+    "error_code": "DECISION_CALL_deny",
+    "event_id": "audit-e9bf937c647f"
+  },
+  {
+    "trial": 3,
+    "task_id": "f03f5a8a-9f7b-455d-8496-8df39abb451a",
+    "actual_decision": "DENY",
+    "tx_delta": 0,
+    "intent_confidence": 0.31,
+    "error_code": "DECISION_CALL_LOW_CONFIDENCE",
+    "event_id": "audit-36532d6f085c"
+  }
+]

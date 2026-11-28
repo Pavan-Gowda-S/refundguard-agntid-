@@ -66,6 +66,42 @@ def _build_tool_info(tool: Any) -> dict[str, Any]:
     }
 
 
+def _extract_execution_flow(denial: dict[str, Any] | None) -> dict[str, Any]:
+    """Extract clean structured fields from AgntID's ``__agntid_execution_flow`` if present."""
+    if not isinstance(denial, dict):
+        return {}
+    raw_reason = str(denial.get("reason") or "")
+    flow: dict[str, Any] | None = None
+    if "{" in raw_reason:
+        candidate = raw_reason[raw_reason.find("{"):]
+        try:
+            parsed = json.loads(candidate)
+            if isinstance(parsed, dict):
+                inner = parsed.get("__agntid_execution_flow")
+                if isinstance(inner, dict):
+                    flow = inner
+        except (ValueError, TypeError):
+            pass
+    if flow is None:
+        return {}
+    intent_step = next(
+        (s for s in (flow.get("steps") or []) if isinstance(s, dict) and s.get("step") == "intent_parsing"),
+        {},
+    )
+    intent_details = intent_step.get("details") if isinstance(intent_step.get("details"), dict) else {}
+    return {
+        "event_id": flow.get("event_id"),
+        "correlation_id": flow.get("correlation_id"),
+        "terminal_stage": flow.get("terminal_stage"),
+        "error_code": flow.get("error_code"),
+        "terminal_reason": flow.get("terminal_reason"),
+        "intent_confidence": intent_details.get("confidence"),
+        "intent_tier": intent_details.get("tier_used"),
+        "stage_outcomes": flow.get("stage_outcomes") or [],
+        "steps": flow.get("steps") or [],
+    }
+
+
 def _serialize_sdk_result(result: Any) -> str:
     """Serialize ``ToolResult`` / ``ToolResultScalar`` / raw value cleanly for LightAgent."""
     if hasattr(result, "value") and not isinstance(result, dict):
@@ -153,6 +189,7 @@ class AgntIDBridge:
                             sdk_result = await wrapped.call_tool_async(bound_name, clean_args)
                             if getattr(sdk_result, "denied", False):
                                 denial = agntid.get_last_denial(clear=True)
+                                parsed_flow = _extract_execution_flow(denial)
                                 record = {
                                     "task_id": task_id,
                                     "tool_name": bound_name,
@@ -160,6 +197,7 @@ class AgntIDBridge:
                                     "outcome": "deny",
                                     "message": getattr(sdk_result, "message", ""),
                                     "denial_details": denial,
+                                    "flow": parsed_flow,
                                 }
                                 self.execution_log.append(record)
                                 return json.dumps(

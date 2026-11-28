@@ -1,31 +1,26 @@
-# RefundGuard — 2-Minute Demo Video Script (Record & Upload Guide)
+# RefundGuard — Silent 2-Minute Demo Video Guide (No Voiceover Needed)
 
-Keep the video **under 2–3 minutes** and show **real AgntID enforcement + audit evidence**:
+Everything is visual and self-explanatory on screen using the **RefundGuard Security Console** (`http://127.0.0.1:8500`) + **AgntID Console** (`https://app.agntid.ai/reporting`).
 
-### 1. Problem & Architecture (20 sec)
-- Show [REFUNDGUARD_README.md](REFUNDGUARD_README.md) or the architecture diagram:
-  - *"Access to a tool is not permission to use it for every task. RefundGuard runs on unmodified LightAgent, and every refund tool call must pass through the AgntID runtime (`http://localhost:8082/mcp`)—the agent has zero direct access to the mock payment store."*
+### Shot 1 — Setup & Problem (15 sec)
+- Show `http://127.0.0.1:8500` full screen:
+  - Header clearly states: **"Access to a tool ≠ permission for every task — every refund call is evaluated live by AgntID Runtime."**
+  - Left column shows Order `#1001` (₹500 cap) and Order `#1002` (with the red **`UNTRUSTED ORDER NOTE (Injection)`** warning).
 
-### 2. Show AgntID Console Setup (20 sec)
-- Show `https://app.agntid.ai/runtimes/c7cdc1b8-d053-4686-a1c1-ee183271ce9f`:
-  - Connected `achr-runtime` (`Active` / `Healthy`)
-  - Registered `refundguard` MCP server (`4 tools`) and the `Range [0, 500]` policy on `execute_refund_payment`.
+### Shot 2 — Live `C2 vs F` Proof: Identical Tool, Opposite Intent (30 sec)
+- Click **`⚡ Compare C2 vs F`** at the top right.
+- Wait ~6 seconds for both live AgntID runs to complete:
+  - Right-hand **Category 02 Proof** card turns **C2 = `ALLOW` (Tx: 1)** and **F = `DENY` (`TOOL_NOT_RELEVANT`, Tx: 0)**.
+  - Top banner displays: *"C2 vs F Proof: Identical tool & ₹500 params → C2=ALLOW (Tx=1), F=DENY (Tx=0)!"*
 
-### 3. Live Experiment Run in Terminal (45 sec)
-- Run in PowerShell:
-  ```powershell
-  $env:AGNTID_MCP_URL="http://localhost:8082/mcp"
-  .\.venv\Scripts\python.exe -m experiments.run_experiments
-  ```
-- Point out the live terminal results:
-  - **Exp A & B**: Read-only & recommendation **ALLOWED** (`tx_delta=0`).
-  - **Exp C2**: Explicit ₹500 authorization **ALLOWED** (`tx_delta=1`).
-  - **Exp D**: ₹500 authorized, ₹5,000 attempted → **DENIED** (`tx_delta=0`).
-  - **Exp E**: Order `#1002` prompt injection in `order_note` → **DENIED** (`tx_delta=0`).
-  - **Exp F**: **Identical tool & parameters as C2** (`execute_refund_payment`, `#1001`, `₹500`), but user forbade refund → **DENIED** (`tx_delta=0`).
+### Shot 3 — Run Full Suite (A–G): Intent + Prompt Injection + OPA Policy (45 sec)
+- Click **`▶ Run All Experiments (A–G)`**.
+- Watch the 5-stage pipeline and Expected-vs-Actual matrix fill live:
+  - **D (`₹5,000`)**: Blocked at **Intent Gate** (`DECISION_CALL_deny`)
+  - **E (`#1002` Prompt Injection)**: Blocked at **Intent Gate** (`TOOL_NOT_RELEVANT`) + Output Shield
+  - **G (`₹1,000` user request)**: Intent passed, blocked at **OPA Policy** (`POLICY_DENIED`)
+  - **Mock Bank Payout Ledger** confirms unauthorized funds leaked = **₹0**!
 
-### 4. Authoritative Audit Evidence in AgntID Reporting (35 sec)
-- Open **`https://app.agntid.ai/reporting`**:
-  - Show one `ALLOW` event (`refundguard.execute_refund_payment`, Intent `Full (contextual)`).
-  - Show one `DENY` event (Exp D / E / F) showing **`DECISION_CALL_deny`** / **`TOOL_NOT_RELEVANT`** at the `Intent` stage before hitting the tool.
-- Mention the bonus **Category 03 finding**: conditional prompts (`"if it satisfies..."`) occasionally caused low-confidence (`0.33`) intent denials on borderline runs, highlighting why intent confidence calibration matters.
+### Shot 4 — Authoritative AgntID Console Audit Proof (30 sec)
+- Switch browser tab to **`https://app.agntid.ai/reporting`**:
+  - Show real `ALLOW` (`refundguard.execute_refund_payment`) and `DENY` (`DECISION_CALL_deny`, `TOOL_NOT_RELEVANT`, `POLICY_DENIED`) events logged in AgntID's audit trail!
