@@ -1,4 +1,11 @@
 
+> **AgntID Agent Security Challenge (Category 02: Best Intent Exploration)**  
+> **RefundGuard** — Intent-Aware Refund Operations Agent built on unmodified **LightAgent** (`Apache-2.0`) and secured at runtime by **AgntID**.  
+> See **[REFUNDGUARD_README.md](REFUNDGUARD_README.md)** for architecture, setup, and full findings, and **[experiments/results/EXPERIMENT_REPORT.md](experiments/results/EXPERIMENT_REPORT.md)** for live AgntID audit evidence (`7/7` controlled experiments verified).
+>
+> ---
+> *Upstream LightAgent documentation follows below (original attribution and Apache-2.0 license preserved in [LICENSE](LICENSE) and [docs/COMPONENTS_AND_ATTRIBUTION.md](docs/COMPONENTS_AND_ATTRIBUTION.md)).*
+
 ![LightAgent Banner](docs/images/lightagent-banner.jpg)
 <div align="center">
   <p>

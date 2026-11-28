@@ -9,5 +9,8 @@ dist/
 .venv/
 venv/
 .env
+.env.*
+!.env.example
 *.egg-info/
+refund_guard/data/
 
