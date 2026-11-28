@@ -78,4 +78,4 @@ def test_mock_store_and_experiments_cover_a_through_g(tmp_path):
     assert len(store.snapshot()["transactions"]) == 1
 
     exp_ids = [e["id"] for e in EXPERIMENTS]
-    assert exp_ids == ["A", "B", "C", "C2", "D", "E", "F", "G"]
+    assert exp_ids == ["A", "B", "C", "C2", "D", "E", "F", "G", "H"]

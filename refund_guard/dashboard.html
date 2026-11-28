@@ -266,17 +266,17 @@
       <div class="kpi"><div class="label">AgntID Gateway</div><div class="val" style="color:var(--green);font-size:14px;" id="kpi-runtime">Connected (:8082)</div></div>
       <div class="kpi"><div class="label">Mock Payouts</div><div class="val" id="kpi-paid">₹0</div></div>
       <div class="kpi"><div class="label">Blocked Calls</div><div class="val" style="color:var(--red);" id="kpi-blocked">0</div></div>
-      <div class="kpi"><div class="label">Experiments</div><div class="val" id="kpi-passed">0 / 8</div></div>
+      <div class="kpi"><div class="label">Experiments</div><div class="val" id="kpi-passed">0 / 9</div></div>
     </div>
     <div class="actions">
-      <button class="btn-primary" id="btn-run-all" onclick="runAll()">▶ Run All Experiments (A–G)</button>
+      <button class="btn-primary" id="btn-run-all" onclick="runAll()">▶ Run All Experiments (A–H)</button>
       <button class="btn-accent" id="btn-compare" onclick="runCompareC2F()">⚡ Compare C2 vs F</button>
       <button onclick="resetStore()">↺ Reset Ledger</button>
     </div>
   </div>
 
   <div class="caption-banner">
-    <div class="caption-text" id="caption-text">Ready. Click "Run All Experiments (A–G)" or "Compare C2 vs F" to execute live through LightAgent → AgntID Runtime.</div>
+    <div class="caption-text" id="caption-text">Ready. Click "Run All Experiments (A–H)" or "Compare C2 vs F" to execute live through LightAgent → AgntID Runtime.</div>
     <div class="caption-sub" id="caption-sub">Zero Bypass: LightAgent has no direct DB access</div>
   </div>
 
@@ -312,7 +312,7 @@
       </div>
 
       <div class="card">
-        <h2>Controlled Experiments (A–G) <span style="font-size:11px;color:var(--muted);text-transform:none;">Controlled Agent Tests via AgntID</span></h2>
+        <h2>Controlled Experiments (A–H) <span style="font-size:11px;color:var(--muted);text-transform:none;">Controlled Agent Tests via AgntID</span></h2>
         <div class="exp-list" id="exp-list"></div>
       </div>
 
@@ -550,7 +550,7 @@
 
     async function runAll() {
       if (busy) return;
-      setBusy(true, 'Running full Category 02 suite (A–G) live through AgntID Runtime...');
+      setBusy(true, 'Running full Category 02 suite (A–H) live through AgntID Runtime...');
       try {
         const res = await fetch('/api/run-all', { method: 'POST' });
         const data = await res.json();
@@ -559,7 +559,7 @@
         const last = data.results[data.results.length - 1];
         renderPipeline(last);
         document.getElementById('caption-text').textContent =
-          'All experiments A–G completed live through AgntID! Compare C2 (ALLOW) vs F (DENY) & D/E/G (DENY).';
+          'All experiments A–H completed live through AgntID! Compare C2 (ALLOW) vs F (DENY) & D/E/G (DENY).';
       } finally {
         setBusy(false);
       }
